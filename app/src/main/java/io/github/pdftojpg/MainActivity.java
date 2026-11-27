@@ -64,7 +64,7 @@ public final class MainActivity extends Activity {
         column.addView(title);
 
         TextView destination = new TextView(this);
-        destination.setText("One JPG per page\nPictures / PDF to JPG");
+        destination.setText("One JPG per PDF\nPictures / PDF to JPG");
         destination.setTextSize(16);
         destination.setTextColor(0xff344942);
         destination.setPadding(0, dp(8), 0, dp(18));
@@ -136,7 +136,7 @@ public final class MainActivity extends Activity {
         progress.setIndeterminate(job.total == 0);
         if (job.total > 0) {
             progress.setMax(job.total);
-            progress.setProgress(job.saved);
+            progress.setProgress(job.rendered);
         }
         status.setText(job.message);
     }
@@ -163,7 +163,7 @@ public final class MainActivity extends Activity {
         private MainActivity screen;
         private String message = "Opening PDF…";
         private int total;
-        private int saved;
+        private int rendered;
         private boolean finished;
 
         Conversion(MainActivity screen, Uri input) {
@@ -177,15 +177,13 @@ public final class MainActivity extends Activity {
                 try {
                     exporter.export(input, (count, pages) -> main.post(() -> {
                         total = pages;
-                        saved = count;
-                        message = "Saved " + count + " of " + pages + " pages";
+                        rendered = count;
+                        message = count == pages ? "Saving JPG…" : "Rendering page " + (count + 1) + " of " + pages;
                         if (screen != null) screen.refresh();
                     }));
-                    main.post(() -> finish("Saved " + saved + (saved == 1 ? " JPG." : " JPGs.")
-                            + "\nFind them in Pictures / PDF to JPG."));
+                    main.post(() -> finish("Saved 1 JPG in Pictures / PDF to JPG."));
                 } catch (Exception error) {
-                    main.post(() -> finish(error.getMessage() +
-                            (saved == 0 ? "" : "\n" + saved + " pages already saved in Pictures / PDF to JPG.")));
+                    main.post(() -> finish(error.getMessage()));
                 }
             }, "PDF export").start();
         }
